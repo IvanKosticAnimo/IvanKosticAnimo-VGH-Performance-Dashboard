@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VGH Performance Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        .dashboard {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #404040;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        
+        .date-range {
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #404040;
+            transition: transform 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            background: #333333;
+        }
+        
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #404040;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffffff;
+        }
+        
+        .performance-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background: #1a1a1a;
+            border-radius: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #404040;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #404040;
+            color: #ffffff;
+        }
+        
+        th {
+            background: #333333;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            color: #ffffff;
+        }
+        
+        .score {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .score-5 { background: rgba(40, 167, 69, 0.3); color: #28a745; }
+        .score-4 { background: rgba(23, 162, 184, 0.3); color: #17a2b8; }
+        .score-3 { background: rgba(255, 193, 7, 0.3); color: #ffc107; }
+        .score-2 { background: rgba(255, 108, 97, 0.3); color: #ff6c61; }
+        .score-1, .score-0 { background: rgba(220, 53, 69, 0.3); color: #dc3545; }
+        
+        .status-indicator {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-excellent { background: rgba(40, 167, 69, 0.3); color: #28a745; }
+        .status-good { background: rgba(23, 162, 184, 0.3); color: #17a2b8; }
+        .status-needs-improvement { background: rgba(255, 193, 7, 0.3); color: #ffc107; }
+        .status-critical { background: rgba(220, 53, 69, 0.3); color: #dc3545; }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #ffffff;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>VGH Performance Dashboard</h1>
+            <div class="date-range">Jan 8, 2025 - Apr 8, 2025 | 120 Evaluations</div>
+        </div>
+        
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value">120</div>
+                <div class="kpi-label">Total Evaluations</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">19</div>
+                <div class="kpi-label">Unique VGH Hosts</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">3.8</div>
+                <div class="kpi-label">Avg Engagement Score</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">36</div>
+                <div class="kpi-label">Critical Issues</div>
+            </div>
+        </div>
+        
+        <div class="chart-grid">
+            <div class="chart-container">
+                <div class="chart-title">Performance Metrics Overview</div>
+                <canvas id="performanceRadar"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Performance by Shift Type</div>
+                <canvas id="shiftPerformance"></canvas>
+            </div>
+        </div>
+        
+        <div class="performance-grid">
+            <div class="chart-container">
+                <div class="chart-title">Monthly Performance Trends</div>
+                <canvas id="monthlyTrends"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-container" style="margin-top: 30px;">
+            <div class="chart-title">Complete VGH Performance Ranking - All Hosts</div>
+            <div class="table-container">
+                <table id="completeRankingTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>VGH Host</th>
+                            <th>Total Evaluations</th>
+                            <th>Avg Engagement</th>
+                            <th>Avg Technical</th>
+                            <th>Avg Compliance</th>
+                            <th>Overall Score</th>
+                            <th>Performance Status</th>
+                            <th>Last Evaluation</th>
+                            <th>Latest Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingTableBody">
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 20px; color: #ffffff;">Loading complete ranking...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createAllCharts() {
+            createPerformanceRadar();
+            createShiftPerformanceChart();
+            createMonthlyTrendsChart();
+        }
+        
+        function createPerformanceRadar() {
+            const ctx = document.getElementById('performanceRadar').getContext('2d');
+            
+            const avgMetrics = {
+                engagement: 3.8,
+                technical: 3.9,
+                compliance: 4.4,
+                noSpins: 4.3,
+                studioConduct: 4.3,
+                offStreamConduct: 4.5,
+                timeManagement: 4.5,
+                audioLevels: 4.2
+            };
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Engagement', 'Technical', 'Compliance', 'No Spins', 'Studio Conduct', 'Off Stream', 'Time Mgmt', 'Audio'],
+                    datasets: [{
+                        label: 'Current Average',
+                        data: Object.values(avgMetrics),
+                        borderColor: '#ffd700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.2)',
+                        pointBackgroundColor: '#ffd700',
+                        pointBorderColor: '#ffd700',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#ffd700'
+                    }, {
+                        label: 'Target (5.0)',
+                        data: [5, 5, 5, 5, 5, 5, 5, 5],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        pointBackgroundColor: '#28a745',
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { 
+                            labels: { color: 'white' } 
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: { 
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                backdropColor: 'transparent'
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.2)' },
+                            pointLabels: { color: 'white' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createShiftPerformanceChart() {
+            const ctx = document.getElementById('shiftPerformance').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Day Shift', 'Night Shift', 'Afternoon Shift'],
+                    datasets: [{
+                        label: 'Average Engagement',
+                        data: [4.0, 3.83, 3.22],
+                        backgroundColor: ['#28a745', '#ffd700', '#ff6c61'],
+                        borderColor: ['#28a745', '#ffd700', '#ff6c61'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createMonthlyTrendsChart() {
+            const ctx = document.getElementById('monthlyTrends').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025'],
+                    datasets: [{
+                        label: 'Engagement Trend',
+                        data: [3.6, 3.8, 3.9, 4.0],
+                        borderColor: '#ffd700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Technical Trend',
+                        data: [3.7, 3.8, 3.9, 3.9],
+                        borderColor: '#17a2b8',
+                        backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 3,
+                            max: 5,
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateCompleteRankingTable() {
+            console.log('Starting table update...');
+            
+            const tbody = document.getElementById('rankingTableBody');
+            if (!tbody) {
+                console.error('Table body still not found!');
+                return;
+            }
+            
+            console.log('Table body found! Updating content...');
+            
+            const allHostsData = [
+                { rank: 1, host: "Diego", evaluations: 1, avgEngagement: 5.0, avgTechnical: 5.0, avgCompliance: 5.0, overallScore: 5.0, status: "excellent", lastEval: "24/07/2025", comments: "Absolute joy to watch perform and to have around the office" },
+                { rank: 2, host: "Kiara", evaluations: 4, avgEngagement: 4.5, avgTechnical: 4.8, avgCompliance: 5.0, overallScore: 4.8, status: "excellent", lastEval: "31/07/2025", comments: "Great spin technique, minimal times for hands in wheel" },
+                { rank: 3, host: "Declan McMath", evaluations: 2, avgEngagement: 4.5, avgTechnical: 4.5, avgCompliance: 5.0, overallScore: 4.7, status: "excellent", lastEval: "04/08/2025", comments: "Mesmerising radio voice, manage energy well on dead chats" },
+                { rank: 4, host: "Adam Restaino", evaluations: 1, avgEngagement: 4.0, avgTechnical: 5.0, avgCompliance: 5.0, overallScore: 4.7, status: "excellent", lastEval: "04/08/2025", comments: "Very engaging and entertaining" },
+                { rank: 5, host: "Alicia Leng", evaluations: 2, avgEngagement: 4.0, avgTechnical: 5.0, avgCompliance: 5.0, overallScore: 4.7, status: "excellent", lastEval: "04/08/2025", comments: "Very engaging on chats and manage dead chats very well" },
+                { rank: 6, host: "Caitlyn Brown", evaluations: 2, avgEngagement: 4.0, avgTechnical: 4.5, avgCompliance: 4.5, overallScore: 4.3, status: "good", lastEval: "04/08/2025", comments: "Professional on stream and following tech directives" },
+                { rank: 7, host: "Anthony/Vex", evaluations: 3, avgEngagement: 4.3, avgTechnical: 4.0, avgCompliance: 4.3, overallScore: 4.2, status: "good", lastEval: "04/08/2025", comments: "Phenomenal energy despite two-host setup" },
+                { rank: 8, host: "Natasha Rayner", evaluations: 1, avgEngagement: 4.0, avgTechnical: 4.0, avgCompliance: 5.0, overallScore: 4.3, status: "good", lastEval: "03/08/2025", comments: "Positive player experience, great consistent wheel speed" },
+                { rank: 9, host: "Mini Webb", evaluations: 2, avgEngagement: 4.0, avgTechnical: 4.0, avgCompliance: 4.0, overallScore: 4.0, status: "good", lastEval: "30/07/2025", comments: "Great performances, injected humour effectively" },
+                { rank: 10, host: "Luka Conroy", evaluations: 2, avgEngagement: 3.5, avgTechnical: 4.0, avgCompliance: 4.5, overallScore: 4.0, status: "good", lastEval: "03/08/2025", comments: "Energetic performer, good use of space" },
+                { rank: 11, host: "Madison Sleep", evaluations: 2, avgEngagement: 4.0, avgTechnical: 4.5, avgCompliance: 5.0, overallScore: 3.8, status: "needs-improvement", lastEval: "04/08/2025", comments: "2 no spins issue - studio conduct needs attention" },
+                { rank: 12, host: "Alex Klanert", evaluations: 3, avgEngagement: 3.7, avgTechnical: 3.7, avgCompliance: 4.0, overallScore: 3.8, status: "needs-improvement", lastEval: "31/07/2025", comments: "Struggled with energy mid shift, some attention lapses" },
+                { rank: 13, host: "Ali Badzak", evaluations: 2, avgEngagement: 3.5, avgTechnical: 3.0, avgCompliance: 4.0, overallScore: 3.5, status: "needs-improvement", lastEval: "25/07/2025", comments: "Can be loud at times, needs audio control work" },
+                { rank: 14, host: "Anna Thomas", evaluations: 3, avgEngagement: 3.3, avgTechnical: 3.3, avgCompliance: 4.3, overallScore: 3.6, status: "needs-improvement", lastEval: "24/07/2025", comments: "Several no spins, technical issues need addressing" },
+                { rank: 15, host: "Ryan Cliffe", evaluations: 1, avgEngagement: 3.0, avgTechnical: 2.0, avgCompliance: 4.0, overallScore: 3.0, status: "critical", lastEval: "03/08/2025", comments: "Timing inconsistent, ball fumbles, sent home due to illness" },
+                { rank: 16, host: "Skyla Dostovaloff", evaluations: 2, avgEngagement: 3.0, avgTechnical: 2.5, avgCompliance: 4.0, overallScore: 3.2, status: "critical", lastEval: "03/08/2025", comments: "Needs work, very consistent no spins - technical issues" },
+                { rank: 17, host: "Amara/Lady Stynger", evaluations: 2, avgEngagement: 2.5, avgTechnical: 4.0, avgCompliance: 4.0, overallScore: 3.5, status: "critical", lastEval: "03/08/2025", comments: "Struggled with minimal chat, broke immersion during stream" },
+                { rank: 18, host: "Lochlan", evaluations: 1, avgEngagement: 3.0, avgTechnical: 2.0, avgCompliance: 5.0, overallScore: 3.3, status: "critical", lastEval: "31/07/2025", comments: "Lots of irregularities, needs spin technique refinement" },
+                { rank: 19, host: "Douglas Mullen", evaluations: 2, avgEngagement: 2.0, avgTechnical: 2.0, avgCompliance: 4.0, overallScore: 2.7, status: "critical", lastEval: "31/07/2025", comments: "Low engagement scores, needs significant improvement" }
+            ];
+            
+            // Sort by status first (excellent > good > needs-improvement > critical), then by overall score
+            allHostsData.sort((a, b) => {
+                const statusOrder = { 'excellent': 1, 'good': 2, 'needs-improvement': 3, 'critical': 4 };
+                const statusDiff = statusOrder[a.status] - statusOrder[b.status];
+                if (statusDiff !== 0) return statusDiff;
+                return b.overallScore - a.overallScore;
+            });
+            
+            // Re-assign ranks based on new order
+            allHostsData.forEach((performer, index) => {
+                performer.rank = index + 1;
+            });
+            
+            tbody.innerHTML = allHostsData.map(performer => {
+                const statusClass = getStatusClass(performer.status);
+                return `
+                    <tr>
+                        <td><strong>${performer.rank}</strong></td>
+                        <td><strong>${performer.host}</strong></td>
+                        <td>${performer.evaluations}</td>
+                        <td><span class="score score-${Math.round(performer.avgEngagement)}">${performer.avgEngagement.toFixed(1)}</span></td>
+                        <td><span class="score score-${Math.round(performer.avgTechnical)}">${performer.avgTechnical.toFixed(1)}</span></td>
+                        <td><span class="score score-${Math.round(performer.avgCompliance)}">${performer.avgCompliance.toFixed(1)}</span></td>
+                        <td><span class="score score-${Math.round(performer.overallScore)}">${performer.overallScore.toFixed(1)}</span></td>
+                        <td><span class="status-indicator ${statusClass}">${performer.status.replace('-', ' ').toUpperCase()}</span></td>
+                        <td>${performer.lastEval}</td>
+                        <td style="max-width: 300px; word-wrap: break-word;">${performer.comments}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            console.log('Table updated successfully!');
+        }
+        
+        function getStatusClass(status) {
+            switch(status) {
+                case 'excellent': return 'status-excellent';
+                case 'good': return 'status-good';
+                case 'needs-improvement': return 'status-needs-improvement';
+                case 'critical': return 'status-critical';
+                default: return 'status-good';
+            }
+        }
+        
+        // Initialize dashboard when page loads
+        window.addEventListener('load', function() {
+            console.log('Page loaded, starting initialization...');
+            
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js not loaded');
+                return;
+            }
+            
+            console.log('Chart.js version:', Chart.version);
+            
+            try {
+                createAllCharts();
+                setTimeout(() => {
+                    console.log('Updating table...');
+                    updateCompleteRankingTable();
+                }, 100);
+                console.log('Dashboard initialized successfully!');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+            }
+        });
+    </script>
+</body>
+</html>
